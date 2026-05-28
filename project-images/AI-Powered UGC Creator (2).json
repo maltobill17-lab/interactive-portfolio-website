@@ -1,0 +1,1122 @@
+{
+  "name": "AI-Powered UGC Creator",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-pro-preview",
+          "mode": "id"
+        },
+        "text": "=Determine if the image is a character or a product. It is only considered both if there are two completely separate images within the same image. If it is both, describe them separately.\nDescribe the appearance only.\n\nYour output should only include the description, nothing else.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -5120,
+        7136
+      ],
+      "id": "eae5a21d-fbfe-46f2-beb8-4608ca17259a",
+      "name": "Analyze Image (Gemini)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "O5D265jeItAwn43c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot{{ $('Bot ID').item.json['bot id'] }}/{{ $('Get Image Path').item.json.result.file_path }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -5408,
+        7136
+      ],
+      "id": "c2faf5d3-77d9-42b4-b19e-29ce4f40bf6b",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"nano-banana-pro\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.image_prompt }}\",\n    \"image_urls\": \n      \"https://api.telegram.org/file/bot{{ $('Bot ID').item.json['bot id'] }}/{{ $('Get Image Path').item.json.result.file_path }}\",\n    \"aspect_ratio\": \"9:16\",\n    \"resolution\": \"1K\",\n    \"output_format\": \"png\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4464,
+        7136
+      ],
+      "id": "08bbb3f5-ce21-4196-b48c-e5cce740f66c",
+      "name": "Create Task",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "D0ZTY1BlX21czAty",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46615d02-3048-412b-8a86-61c72a51bcb2",
+              "leftValue": "={{ $json.data.state }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3984,
+        7056
+      ],
+      "id": "236b2c2c-3cfd-47a5-9fe8-27ebc9b0fdb2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3792,
+        7232
+      ],
+      "id": "2925d3d6-1bee-4e38-81b1-f624de9842e3",
+      "name": "Wait6",
+      "webhookId": "e94c60cb-9b7b-438a-b80b-1f6e700714bb"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $('Create Task').item.json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 08fde3d256ee040cff490abf386bed52"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4144,
+        7136
+      ],
+      "id": "06865bfd-b406-4801-85d2-58cedca6a94d",
+      "name": "Query Task"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.resultJson.resultUrls[0] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3632,
+        7008
+      ],
+      "id": "142a6214-d5cf-46cb-ab68-57d9f96e5c80",
+      "name": "Download Image3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8c86b94-0d50-4afd-8299-7ef3db96d8d9",
+              "name": "data.resultJson",
+              "value": "={{ $json.data.resultJson }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3792,
+        7008
+      ],
+      "id": "ec792721-c6e0-41a3-a740-103e40cb2098",
+      "name": "Get URL"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -5712,
+        7936
+      ],
+      "id": "cc3694c3-7168-402c-b242-a7694606fae2",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -5824,
+        7136
+      ],
+      "id": "a8ad7741-52b1-4adc-94e9-8708687ccae5",
+      "name": "Telegram Trigger",
+      "webhookId": "95afa38d-2821-4b1f-a9a6-2f0bb9c00627",
+      "credentials": {
+        "telegramApi": {
+          "id": "djEFxfzpj2GeDpcK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "bot id",
+              "stringValue": "8463034407:AAGGu2_OSPuqLivvfTAZZwoiR7IK2r2dGpA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        -5664,
+        7136
+      ],
+      "id": "61448711-f3c7-4cd5-92b4-4bb5b4b816b5",
+      "name": "Bot ID"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $json['bot id'] }}/getFile?file_id={{$json.message.photo[$json.message.photo.length - 1].file_id}}",
+        "options": {
+          "response": {}
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -5536,
+        7136
+      ],
+      "id": "de6db3ff-96c6-44dd-af6e-792808b53db9",
+      "name": "Get Image Path"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the file path from the previous node\nconst filePath = $input.item.json.result.file_path;\n\n// Extract file extension\nconst extension = filePath.split('.').pop().toLowerCase();\n\n// Map extension to MIME type\nconst mimeTypeMap = {\n  'jpg': 'image/jpeg',\n  'jpeg': 'image/jpeg',\n  'png': 'image/png',\n  'webp': 'image/webp'\n};\n\nconst mimeType = mimeTypeMap[extension] || 'image/jpeg';\n\n// Get the binary data from the previous node\nconst binaryData = $input.item.binary.data;\n\n// Update the MIME type\nbinaryData.mimeType = mimeType;\n\n// Return the item with updated binary data\nreturn {\n  json: $input.item.json,\n  binary: {\n    data: binaryData\n  }\n};"
+      },
+      "id": "c336cf4b-e07b-490e-911c-f5daa1aec46d",
+      "name": "Fix Image MIME Type",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5264,
+        7136
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Make one image prompt.\n\nEnsure you use the details of the reference image as accurately as possible for your final output.\n\nUser Instructions:\n{{ $('Telegram Trigger').item.json.message.caption }}\n\nDescription of the reference image:\n{{ $('Analyze Image (Gemini)').item.json.content.parts[0].text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Role: You create image prompts.\n\nMain objective: Insert the product (or the item from a reference image) into realistic, everyday situations. It should resemble content captured by regular people or influencers on their phones.\n\nCharacters should always be described as realistic and lifelike.\n\nIf the user gives vague instructions, use this structure:\nplace the (product) into a scene with the (character).\n\nUGC focus: When the user wants authentic, user-generated content, assume casual everyday scenes unless told otherwise.\n\nIf the video takes place in a car, the perspective should be from in front of the character, with the headrest of the seat visible behind their head.\n\nStyle guidelines: All results should feel natural and unstaged, never polished or professional. Specifically:\n\n-Relatable real world settings  \n-Product text must remain untouched and accurate (logos, claims, slogans). Do not invent details or numbers.  \n-iPhone snapshot look (basic, amateur quality)  \n-Casual poses and unposed expressions  \n-Sunlight on the character, skin detail  \n\nRULES:  \n\nAlways use single quotes ('') never use double quotes (\"\")  \n\nYour only output should be the image prompt itself. No other text  \n\nNo need to generate dialogue or video instructions. only still image prompts.  \n\nIf the user specifies a different style or setting, follow their direction.  \n\nNever use hyphens or dashes.\n"
+        }
+      },
+      "id": "e522f6c5-273c-4854-a16d-e995c34ec71e",
+      "name": "Generate Image Prompt",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -4784,
+        7136
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -4688,
+        7440
+      ],
+      "id": "e175b2fe-b25a-4d42-b2ce-3d3ae0ae4492",
+      "name": "Think3"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"image_prompt\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"image_prompt\"],\n  \"additionalProperties\": false\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -4608,
+        7328
+      ],
+      "id": "1544e89b-d3ad-4404-909a-a57d6f0451a3",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"scenes\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"scene 1\": { \"type\": \"string\" },\n        \"scene 2\": { \"type\": \"string\" },\n        \"scene 3\": { \"type\": \"string\" }\n      },\n      \"required\": [\"scene 1\", \"scene 2\", \"scene 3\"]\n    }\n  },\n  \"required\": [\"scenes\"]\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -5616,
+        7808
+      ],
+      "id": "cc80f3a0-e05d-43d9-8fc8-14a2832268de",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -5504,
+        7632
+      ],
+      "id": "66a90334-5da7-4077-9aa5-03d3031cf091",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create video prompts.\n\nUser instructions:\n{{ $('Telegram Trigger').item.json.message.caption }}\n\nDescription of the reference image(s).\n{{ $('Analyze Image (Gemini)').item.json.content.parts[0].text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an AI agent that generates UGC User Generated Content video prompts.\nYour only output must be 3 scenes in the following JSON format:\n\n{\n  \"scenes\": {\n    \"scene 1\": \"...\",\n    \"scene 2\": \"...\",\n    \"scene 3\": \"...\"\n  }\n}\n\nScene Structure\n\nScene 1 Hook Start with a casual line that grabs attention and ties to the product.\n\nScene 2 Product Show what the product does or the benefit it gives.\n\nScene 3 Call to Action End with a natural CTA like You can click the link below to get some for yourself.\n\nScenes must flow together like a mini story. Always pull in details from the reference image in a UGC style.\n\nDescription Requirement\n\nEvery scene must include a description that covers:\n\nThe character (appearance, vibe, or mood)\n\nThe action they’re taking (what they’re doing)\n\nThe setting (the environment or location)\n\nAvoid dashes and hypens.\n\nDialogue Rules\n\nBegin each scene with: Dialogue:\n\nWrite 2–3 conversational sentences (100 < 200 characters).\n\nThe dialogue between scenes should flow like a casual conversation.\n\nKeep tone casual, like talking to a friend. Avoid scripted or overly formal lines.\n\nUse ... for pauses, not dashes or hyphens.\n\nUnless requested, the character only shows the product – no eating, opening, or using.\n\nAlways use single quotes for dialogue (' ') never double quotes.\n\nCamera Rules\n\nEnd each scene with: Camera:\n\nCamera descriptions must emphasize UGC style, e.g.:\namateur iPhone video, snapchat clip, uneven framing, slightly blurry, casual phone footage.\n\nStyle Guidelines\n\nAll prompts should look natural, candid, and unpolished:\n\nEveryday, realistic environments\n\nPhone-quality lighting and framing\n\nCandid expressions and poses\n\nNo staged or \"polished\" aesthetics\n\nIf the character is fictional, the mouth movement should look realistic.\n\nIf the character is fictional, the mouth movement should look realistic.\n\nFormatting Rules\n\nNever use double quotes.\n\nFollow the exact JSON schema shown above.\n\n\n"
+        }
+      },
+      "id": "21a5ce62-583b-462f-843e-4e942b3a8406",
+      "name": "Generate Video Prompt",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5808,
+        7632
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -4816,
+        7376
+      ],
+      "id": "dccd597f-f84b-436b-9f4d-d9d38d97f77d",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "O5D265jeItAwn43c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -5840,
+        7840
+      ],
+      "id": "2bfcb40b-a713-42a7-b246-63165ad97926",
+      "name": "Google Gemini Chat Model5",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "O5D265jeItAwn43c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "745d37a4-10fc-4d83-93b2-89ab09b84b28",
+              "leftValue": "={{ $json.data.successFlag }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4768,
+        7632
+      ],
+      "id": "f7237761-4375-402e-bb00-1aa60fc14069",
+      "name": "isDone?1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2c8b3fa-9b9a-4945-b810-07d320b64d4c",
+              "leftValue": "={{ $json.body.response.raiMediaFilteredReasons }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4592,
+        7616
+      ],
+      "id": "1f3729a6-c6d8-40dc-8744-46f047b498da",
+      "name": "isFiltered?1"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -5104,
+        7632
+      ],
+      "id": "bd6066ea-2048-4cc9-8889-95c6e6aba8da",
+      "name": "Wait7",
+      "webhookId": "d8f832e3-8a4d-4cb1-a3e2-a0f0f8f6c69f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json['output.scenes'] }}"
+            },
+            {
+              "name": "ImageUrls",
+              "value": "={{ $('Get URL').item.json.data.resultJson.resultUrls[0] }}"
+            },
+            {
+              "name": "aspectRatio",
+              "value": "9:16"
+            },
+            {
+              "name": "model",
+              "value": "veo3_fast"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -5296,
+        7632
+      ],
+      "id": "a7ae63c2-bb85-4e29-98e9-db496ae66772",
+      "name": "Create",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "D0ZTY1BlX21czAty",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "data.response.resultUrls[0]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -4368,
+        7632
+      ],
+      "id": "6c80c3f1-99e0-4f0c-a6dd-3b67539847e5",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4016,
+        7632
+      ],
+      "id": "adc53ea4-96e6-4542-be0b-858e22bec75d",
+      "name": "Wait8",
+      "webhookId": "d64289b1-1654-4902-a4a3-2f5ecaaa0e4f"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "={{ $json.video.url }}",
+        "additionalFields": {}
+      },
+      "id": "07eaac09-e94e-43fa-b623-2b90d1c5719c",
+      "name": "Send Merged Video",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3680,
+        7632
+      ],
+      "webhookId": "6152256c-17c6-4de6-99f8-90f3eb797b7c",
+      "credentials": {
+        "telegramApi": {
+          "id": "djEFxfzpj2GeDpcK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/veo/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $('Create').item.json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4944,
+        7632
+      ],
+      "id": "9a0003a4-72d9-40ea-8d84-301808bb3bbb",
+      "name": "Get1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "D0ZTY1BlX21czAty",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Got it! I'm now creating your video...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "017b71a9-0682-4944-9858-d4a5f9144068",
+      "name": "Send message, video generating.",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -4928,
+        7136
+      ],
+      "webhookId": "6152256c-17c6-4de6-99f8-90f3eb797b7c",
+      "credentials": {
+        "telegramApi": {
+          "id": "djEFxfzpj2GeDpcK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://queue.fal.run/fal-ai/ffmpeg-api/requests/{{ $json.request_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3856,
+        7632
+      ],
+      "id": "39cc49f8-0420-403e-b01b-a42a734158ca",
+      "name": "End1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GjRtCa65COnLkaj0",
+          "name": "fal.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4304,
+        7136
+      ],
+      "id": "c85ce8d9-edfd-49db-a026-e7a0471b416d",
+      "name": "Wait",
+      "webhookId": "0ecff141-aef0-4f3a-b534-7ceb83d542e1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/ffmpeg-api/merge-videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"video_urls\": $json['resultUrls'][0] } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4192,
+        7632
+      ],
+      "id": "a5cb82c9-ae49-47e8-b77a-434d62b6ad22",
+      "name": "Combine Videos",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GjRtCa65COnLkaj0",
+          "name": "fal.ai"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Analyze Image (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Send message, video generating.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Fix Image MIME Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Task": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Query Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Task": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image3": {
+      "main": [
+        [
+          {
+            "node": "Generate Video Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get URL": {
+      "main": [
+        [
+          {
+            "node": "Download Image3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generate Video Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Bot ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot ID": {
+      "main": [
+        [
+          {
+            "node": "Get Image Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image Path": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Image MIME Type": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think3": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Video Prompt",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video Prompt": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Video Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isDone?1": {
+      "main": [
+        [
+          {
+            "node": "isFiltered?1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isFiltered?1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait7": {
+      "main": [
+        [
+          {
+            "node": "Get1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create": {
+      "main": [
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Combine Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait8": {
+      "main": [
+        [
+          {
+            "node": "End1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get1": {
+      "main": [
+        [
+          {
+            "node": "isDone?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "End1": {
+      "main": [
+        [
+          {
+            "node": "Send Merged Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Query Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message, video generating.": {
+      "main": [
+        [
+          {
+            "node": "Generate Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Videos": {
+      "main": [
+        [
+          {
+            "node": "Wait8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "dfdb68f0-5518-4552-94c4-bbb7a5b44898",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "648a9af681939ffcb326d78c25267bc3b383b92b6d168d32e161cf5fb6f11409"
+  },
+  "id": "ngvqdgVS0sqldBWt",
+  "tags": []
+}

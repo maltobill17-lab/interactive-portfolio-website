@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Dark theme (default) ───────────────────────────────────────────────── */
+:root {
+  --bg:              #040714;
+  --text:            #f0f0f0;
+  --text-muted:      #606878;
+  --text-body:       #e0e0e0;
+  --text-primary:    #e8e8e8;
+  --accent:          #60a5fa;
+  --accent-dim:      rgba(96, 165, 250, 0.10);
+  --accent-glow:     rgba(96, 165, 250, 0.25);
+  --surface:         #0c1120;
+  --surface-2:       #111827;
+  --border:          #1e2a3a;
+  --form-bg:         #080e1c;
+  --header-bg:       rgba(4, 7, 20, 0.88);
+  --msg-user-bg:     #111827;
+  --msg-user-border: #1e2a3a;
+  --msg-bot-bg:      #080e1c;
+  --msg-bot-border:  #1e2a3a;
+  --btn-idle-bg:     #111827;
+  --btn-idle-text:   #3a4a5a;
+  --footer-text:     #2a3a4a;
+  --sep-color:       #1e2a3a;
+  --tool-card-bg:    rgba(255, 255, 255, 0.04);
+  --code-bg:         #111827;
+  --pre-bg:          #080e1c;
+  --bottombar-bg:      rgba(8, 14, 28, 0.88);
+  --bottombar-border:  rgba(255, 255, 255, 0.09);
+  --bottombar-divider: rgba(255, 255, 255, 0.09);
+  --bottombar-shadow:  0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* ─── Light theme overrides ──────────────────────────────────────────────── */
+[data-theme='light'] {
+  --bg:              #f4f5f7;
+  --text:            #111827;
+  --text-muted:      #6b7280;
+  --text-body:       #374151;
+  --text-primary:    #1f2937;
+  --accent:          #0088bb;
+  --accent-dim:      rgba(0, 136, 187, 0.08);
+  --accent-glow:     rgba(0, 136, 187, 0.15);
+  --surface:         #ffffff;
+  --surface-2:       #eef0f3;
+  --border:          #e5e7eb;
+  --form-bg:         #ffffff;
+  --header-bg:       rgba(244, 245, 247, 0.92);
+  --msg-user-bg:     #dbeafe;
+  --msg-user-border: #bfdbfe;
+  --msg-bot-bg:      #ffffff;
+  --msg-bot-border:  #e5e7eb;
+  --btn-idle-bg:     #f3f4f6;
+  --btn-idle-text:   #9ca3af;
+  --footer-text:     #9ca3af;
+  --sep-color:       #e5e7eb;
+  --tool-card-bg:    rgba(0, 0, 0, 0.04);
+  --code-bg:         #f3f4f6;
+  --pre-bg:          #f9fafb;
+  --bottombar-bg:      rgba(255, 255, 255, 0.92);
+  --bottombar-border:  rgba(0, 0, 0, 0.09);
+  --bottombar-divider: rgba(0, 0, 0, 0.09);
+  --bottombar-shadow:  0 8px 32px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* ─── Theme switch transitions (only active during the 400 ms toggle) ─────── */
+.theme-switching,
+.theme-switching * {
+  transition:
+    background-color 0.3s ease,
+    border-color     0.28s ease,
+    color            0.2s ease,
+    box-shadow       0.28s ease !important;
+}
+
+/* ─── Base reset ─────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+[data-theme='light'] ::-webkit-scrollbar-thumb       { background: #d1d5db; }
+[data-theme='light'] ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* ─── Placeholder ────────────────────────────────────────────────────────── */
+::placeholder {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+/* ─── Chat prose ─────────────────────────────────────────────────────────── */
+.chat-prose p           { margin-bottom: 0.5rem; line-height: 1.65; }
+.chat-prose p:last-child { margin-bottom: 0; }
+.chat-prose strong      { color: var(--text); font-weight: 600; }
+
+.chat-prose ul,
+.chat-prose ol          { padding-left: 1.25rem; margin: 0.5rem 0; }
+.chat-prose li          { margin-bottom: 0.25rem; line-height: 1.6; }
+
+.chat-prose code {
+  background:    var(--code-bg);
+  border:        1px solid var(--border);
+  border-radius: 4px;
+  padding:       0.1em 0.4em;
+  font-family:   var(--font-geist-mono), monospace;
+  font-size:     0.85em;
+  color:         var(--accent);
+}
+
+.chat-prose pre {
+  background:    var(--pre-bg);
+  border:        1px solid var(--border);
+  border-radius: 8px;
+  padding:       1rem;
+  overflow-x:    auto;
+  margin:        0.75rem 0;
+}
+.chat-prose pre code {
+  background: none;
+  border:     none;
+  padding:    0;
+  color:      var(--text-body);
+}
+
+.chat-prose a            { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.chat-prose a:hover      { opacity: 0.8; }
+.chat-prose h1,
+.chat-prose h2,
+.chat-prose h3           { color: var(--text); font-weight: 600; margin: 0.6rem 0 0.3rem; }
+
+/* ─── Grain overlay ──────────────────────────────────────────────────────── */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.3;
+}
+
+[data-theme='light'] .grain::before { opacity: 0.12; }
+
+/* ─── Image protection ───────────────────────────────────────────────────── */
+img {
+  -webkit-user-drag: none;
+}
